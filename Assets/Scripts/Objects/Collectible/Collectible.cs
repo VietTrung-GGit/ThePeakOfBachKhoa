@@ -12,7 +12,7 @@ public class Collectible : MonoBehaviour
             Destroy(gameObject);
         }
     }
-    void OnPickUp(Player player)
+    protected virtual void OnPickUp(Player player)
     {
         Debug.Log("Collectible picked up");
     }
