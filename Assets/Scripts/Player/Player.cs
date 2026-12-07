@@ -1,3 +1,5 @@
+using System;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
@@ -11,7 +13,7 @@ public class Player : MonoBehaviour
     [SerializeField] private Collider2D wallCheckCollider;
     
     [Range(0.0f, 50.0f)]
-    public float maxGroundSpeed = 20.0f;
+    public float maxGroundSpeed = 18.0f;
     [Range(0.0f, 50.0f)]
     public float maxWallRunSpeed = 30.0f;
     [Range(0.0f, 50.0f)]
@@ -29,6 +31,19 @@ public class Player : MonoBehaviour
     [Range(0.0f, 5.0f)]
     public float wallRunGravityScale = 0.0f;
 
+    #region MassProfiles
+    [Serializable]
+    public struct PlayerMassProfile
+    {
+        public int profileIdx;
+        public float maxGroundSpeed;
+        public float jumpForce;
+        public float groundGravityScale;
+    }
+
+    [SerializeField] private PlayerMassProfile[] massProfiles;
+    [SerializeField, Min(0)] private int startingProfileIndex;
+    #endregion
 
     private bool isGrounded = false;
     public bool IsGrounded => isGrounded;
@@ -75,6 +90,8 @@ public class Player : MonoBehaviour
     public float slideColliderHeightMultiplier = 0.5f;
     private bool isSliding;
     public bool IsSliding => isSliding;
+    private bool isSlideInputHeld;
+    public bool IsSlideInputHeld => isSlideInputHeld;
 
 
     [Header("Run Properties")]
@@ -121,6 +138,8 @@ public class Player : MonoBehaviour
         normalColliderSize = playerCollider.size;
         normalColliderOffset = playerCollider.offset;
 
+        changeProfile(startingProfileIndex);
+
         inputActions = new InputSystem_Actions();
     }
 
@@ -144,6 +163,17 @@ public class Player : MonoBehaviour
         CheckPlayerSlide();
 
         CheckPlayerJump();
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        GroundEnemy groundEnemy = collision.gameObject.GetComponentInParent<GroundEnemy>();
+        if (IsSuperSprinting || groundEnemy == null || groundEnemy.IsParalyzed)
+        {
+            return;
+        }
+
+        IsHurt = true;
     }
 
     private void ReadMoveInput() {
@@ -174,10 +204,16 @@ public class Player : MonoBehaviour
 
     private void CheckSuperSprint()
     {
-        //isSuperSprinting = (maxGroundSpeed - Mathf.Abs(rb.linearVelocityX)) < 1e-9;
-        if ((maxGroundSpeed - Mathf.Abs(rb.linearVelocityX)) < 1e-9)
+        if (isHurt)
+        {
+            isSuperSprinting = false;
+        }
+        else if (isGrounded
+            && moveValue * rb.linearVelocityX > 0.0f
+            && Mathf.Abs(Mathf.Abs(rb.linearVelocityX) - maxGroundSpeed) <= 0.01f)
         {
             isSuperSprinting = true;
+            Debug.Log("Super Sprinting");
         }
 
         isReversingDirection = (moveValue != 0.0f) && (FacingDirection != lastFacingDirection);
@@ -187,6 +223,7 @@ public class Player : MonoBehaviour
     {
 
         isReadyToWallRun = (inputActions.Player.WallRunLeft.ReadValue<float>() > 0.0f && isFacingWall) || (inputActions.Player.WallRunRight.ReadValue<float>() > 0.0f && isFacingWall);
+        //if (isReadyToWallRun) Debug.Log("Wallrun ready");
         Vector2 wallCheckerPosition = wallCheckCollider.transform.localPosition;
         wallCheckerPosition.x = Mathf.Abs(wallCheckerPosition.x) * FacingDirection;
         wallCheckCollider.transform.localPosition = wallCheckerPosition;
@@ -194,7 +231,9 @@ public class Player : MonoBehaviour
 
     private void CheckPlayerSlide()
     {
-        isSliding = isGrounded && ((inputActions.Player.SlideLeft.ReadValue<float>() > 0.0f) || (inputActions.Player.SlideRight.ReadValue<float>() > 0.0f));
+        isSlideInputHeld = inputActions.Player.SlideLeft.ReadValue<float>() > 0.0f
+            || inputActions.Player.SlideRight.ReadValue<float>() > 0.0f;
+        isSliding = isGrounded && isSlideInputHeld;
     }
 
     public void UpdatePlayerCollider(bool isColliderLower)
@@ -217,13 +256,30 @@ public class Player : MonoBehaviour
         isReadyToJump = inputActions.Player.Jump.ReadValue<float>() > 0.0f;
     }
 
+    #region changeProfile
+    public void changeProfile(int idx = 1)
+    {
+        if (massProfiles == null || idx < 0 || idx >= massProfiles.Length)
+        {
+            Debug.Log("Invalid profile change");
+            return;
+        }
+
+        PlayerMassProfile profile = massProfiles[idx];
+        maxGroundSpeed = profile.maxGroundSpeed;
+        jumpForce = profile.jumpForce;
+        groundGravityScale = profile.groundGravityScale;
+
+    }
+    #endregion
+
 
     // Trigger delegation section
     public void OnPlayerIsGrounded(OnTriggerDelegation delegation)
     {
         if (delegation.Other.CompareTag("Ground"))
         {
-            Debug.Log("Is grounded!");
+            //Debug.Log("Is grounded!");
             isGrounded = true;
 
             canCoyoteJump = true;
@@ -235,7 +291,7 @@ public class Player : MonoBehaviour
     {
         if (delegation.Other.CompareTag("Ground"))
         {
-            Debug.Log("Is not grounded");
+            //Debug.Log("Is not grounded");
             isGrounded = false;
         }
     }

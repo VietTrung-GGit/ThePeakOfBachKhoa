@@ -5,7 +5,7 @@ public class PlayerSlideState : PlayerState
 
     public override void OnEnter()
     {
-        Debug.Log("Player Slide State entered");
+        //Debug.Log("Player Slide State entered");
         player.UpdatePlayerCollider(true);
     }
 
@@ -15,7 +15,7 @@ public class PlayerSlideState : PlayerState
         {
             stateMachine.QueueNextState(PlayerStateMachine.PlayerEnumState.Hurt);
         }
-        else if (!player.IsSliding)
+        else if (!player.IsSlideInputHeld)
         {
             if (player.IsFalling)
             {

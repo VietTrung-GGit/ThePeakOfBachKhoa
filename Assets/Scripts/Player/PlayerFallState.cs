@@ -56,7 +56,10 @@ public class PlayerFallState : PlayerState
     {
         player.PlayerRigidbody.linearVelocityX = Mathf.MoveTowards(player.PlayerRigidbody.linearVelocityX, player.MoveValue * player.maxGroundSpeed, player.groundAcceleration * Time.deltaTime);
         //player.PlayerRigidbody.linearVelocityY = Mathf.Clamp(player.PlayerRigidbody.linearVelocityY, - player.maxFallVelocity, Mathf.Infinity);
-        player.PlayerRigidbody.linearVelocityY = Mathf.MoveTowards(player.PlayerRigidbody.linearVelocityY, - player.maxFallVelocity, player.fallAcceleration * Time.deltaTime);
+        if (player.PlayerRigidbody.linearVelocityY <= 0.0f)
+        {
+            player.PlayerRigidbody.linearVelocityY = Mathf.MoveTowards(player.PlayerRigidbody.linearVelocityY, - player.maxFallVelocity, player.fallAcceleration * Time.deltaTime);
+        }
     }
 
     public override void OnExit()

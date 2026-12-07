@@ -12,12 +12,13 @@ public class Breakables : MonoBehaviour
         if (collision.collider.CompareTag("Player"))
         {
             Player player = collision.collider.GetComponent<Player>();
-            if (!player.IsSuperSprinting)
+            if (player.IsSuperSprinting || player.IsSliding)
+            {
+                Destroy(this.gameObject);
+            }
+            else
             {
                 return;
-            }
-            else{
-                Destroy(gameObject);
             }
         }
     }

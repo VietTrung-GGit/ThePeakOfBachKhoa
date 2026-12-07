@@ -1,3 +1,4 @@
+using UnityEditor.Analytics;
 using UnityEngine;
 public abstract class Enemy : MonoBehaviour
 {
@@ -54,7 +55,7 @@ public abstract class Enemy : MonoBehaviour
     public void OnPlayerTriggerEnter2D(OnTriggerDelegation delegation)
     {
         //Must check if Player is in Super Sprint
-        if (delegation.Other.CompareTag("Player"))
+        if (delegation.Other.CompareTag("Player") || delegation.Other.GetComponent<Player>().IsSuperSprinting)
         {
             currentThreatTime = threatTime;
             isThreatened = true;
@@ -73,7 +74,7 @@ public abstract class Enemy : MonoBehaviour
     private void OnCollisionEnter2D(Collision2D collision)
     {
         //Knock back and defeat based on collision with player and whether the player is in Super Sprint
-        if (collision.collider.CompareTag("Player"))
+        if (collision.collider.CompareTag("Player") && collision.collider.GetComponent<Player>().IsSuperSprinting)
         {
             currentParalysisTime = paralysisTime;
             isParalyzed = true;

@@ -44,9 +44,9 @@ public class CameraFollow : MonoBehaviour
             cur_ahead = Mathf.SmoothDamp(cur_ahead, targetAhead, ref ahead_vel, smoothTime);
         }
         
-        float fallT = Mathf.InverseLerp(_fallSpeedthres, _fallMaxSpeed, player.getYVelocity());
+        float fallT = Mathf.InverseLerp(_fallSpeedthres, _fallMaxSpeed, player.PlayerRigidbody.linearVelocityY);
         float targetFall = fallT * _fallLookahead;
-        cur_fall = Mathf.SmoothDamp(cur_fall, targetFall, ref _fall_vel, smoothTime * 0.5f);
+        cur_fall = Mathf.SmoothDamp(cur_fall, targetFall, ref _fall_vel, smoothTime * 1.5f);
 
         transform.position = player.transform.position + new Vector3(cur_ahead, cur_fall ,0);
     }

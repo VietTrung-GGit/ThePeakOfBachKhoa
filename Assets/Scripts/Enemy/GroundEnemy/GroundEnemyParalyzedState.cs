@@ -15,7 +15,7 @@ public class GroundEnemyParalyzedState : GroundEnemyState
         }
         else if (!targetEnemy.IsParalyzed)
         {
-            stateMachine.QueueNextState(GroundEnemyStateMachine.EnemyState.Paralyzed);
+            stateMachine.QueueNextState(GroundEnemyStateMachine.EnemyState.Patrol);
         }
     }
 

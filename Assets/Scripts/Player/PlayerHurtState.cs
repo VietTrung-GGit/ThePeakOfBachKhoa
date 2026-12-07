@@ -7,7 +7,7 @@ public class PlayerHurtState : PlayerState
     {
         float knockbackImpulse = player.PlayerRigidbody.mass * (player.knockbackForce - player.PlayerRigidbody.linearVelocityY);
         player.PlayerRigidbody.AddForce(new Vector2(- knockbackImpulse * player.FacingDirection, knockbackImpulse), ForceMode2D.Impulse);
-        Debug.Log("Player Hurt State entered");
+        //Debug.Log("Player Hurt State entered");
     }
 
     public override void UpdateState()

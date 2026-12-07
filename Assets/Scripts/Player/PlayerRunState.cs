@@ -9,7 +9,7 @@ public class PlayerRunState : PlayerState
     public override void OnEnter()
     {
         currentSuperSprintGraceTime = player.superSprintGraceTime;
-        Debug.Log("Player Run State entered");
+        //Debug.Log("Player Run State entered");
     }
 
     public override void UpdateState()
@@ -20,6 +20,7 @@ public class PlayerRunState : PlayerState
         if (player.IsHurt)
         {
             stateMachine.QueueNextState(PlayerStateMachine.PlayerEnumState.Hurt);
+            return;
         }
         else if (player.IsFalling)
         {
@@ -45,19 +46,21 @@ public class PlayerRunState : PlayerState
 
     private void HandleGraceSuperSprint()
     {
-        if (player.IsSuperSprinting && player.PlayerRigidbody.linearVelocityX == 0.0f)
+        if (player.IsSuperSprinting && player.PlayerRigidbody.linearVelocityX < 1e-5)
         {
             isSuperSprintGraceTimeRunning = true;
         }
 
         if (isSuperSprintGraceTimeRunning)
         {
+            //Debug.Log("Super Sprint Grace Ran");
             currentSuperSprintGraceTime -= Time.deltaTime;
             if (currentSuperSprintGraceTime <= 0.0f)
             {
                 player.IsSuperSprinting = false;
                 isSuperSprintGraceTimeRunning = false;
                 currentSuperSprintGraceTime = player.superSprintGraceTime;
+                //Debug.Log("End of Super Sprint Grace");
             }
         }
     }
@@ -66,7 +69,7 @@ public class PlayerRunState : PlayerState
 
         if (player.IsReversingDirection && player.IsSuperSprinting)
         {
-            Debug.Log("Speed is retained!");
+            //Debug.Log("Speed is retained!");
             player.PlayerRigidbody.linearVelocityX = player.maxGroundSpeed * player.FacingDirection;
         }
     }

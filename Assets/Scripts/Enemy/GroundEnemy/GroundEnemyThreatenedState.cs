@@ -8,7 +8,11 @@ public class GroundEnemyThreatenedState : GroundEnemyState
     }
     public override void UpdateState()
     {
-        if (!targetEnemy.IsThreatened)
+        if (targetEnemy.IsParalyzed)
+        {
+            targetEnemy.Body.linearVelocity = Vector2.zero;
+            stateMachine.QueueNextState(GroundEnemyStateMachine.EnemyState.Paralyzed);
+        }else if (!targetEnemy.IsThreatened)
         {
             stateMachine.QueueNextState(GroundEnemyStateMachine.EnemyState.Patrol);
         }

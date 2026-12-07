@@ -7,7 +7,7 @@ public class PlayerJumpState : PlayerState
 
     public override void OnEnter()
     {
-        Debug.Log("Player Jump State entered");
+        //Debug.Log("Player Jump State entered");
         player.CanCoyoteJump = false;
         float jumpImpulse = player.PlayerRigidbody.mass * (player.jumpForce - player.PlayerRigidbody.linearVelocityY);
         player.PlayerRigidbody.AddForce(Vector2.up * jumpImpulse, ForceMode2D.Impulse);
@@ -28,6 +28,9 @@ public class PlayerJumpState : PlayerState
             stateMachine.QueueNextState(PlayerStateMachine.PlayerEnumState.Idle);
         }
         else if (player.CanRestartWallRun)
+        {
+            stateMachine.QueueNextState(PlayerStateMachine.PlayerEnumState.WallRun);
+        }else if (player.CanStartWallRun)
         {
             stateMachine.QueueNextState(PlayerStateMachine.PlayerEnumState.WallRun);
         }

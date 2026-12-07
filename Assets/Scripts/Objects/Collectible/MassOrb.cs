@@ -7,7 +7,13 @@ public class MassOrb : Collectible
     [SerializeField]  private  MassOrbData massOrbData;
     protected override void OnPickUp(Player player)
     {
-        Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
-        rb.mass = massOrbData.massMulti() * rb.mass;
+        if (massOrbData == null)
+        {
+            Debug.Log("No mass data");
+            return;
+        }
+
+        player.changeProfile(massOrbData.profileChange);
     }
+    
 }
