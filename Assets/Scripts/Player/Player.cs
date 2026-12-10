@@ -256,11 +256,70 @@ public class Player : MonoBehaviour
         }
     }
 
-    public void OnPlayerGetHurt(OnTriggerDelegation delegation)
+public void OnPlayerGetHurt(OnTriggerDelegation delegation)
+{
+    if (delegation.Other.CompareTag("HurtPlayer"))
     {
-        if (delegation.Other.CompareTag("HurtPlayer"))
+        if (!isHurt)
         {
             isHurt = true;
+
+            if (ScoreManager.Instance != null)
+            {
+                ScoreManager.Instance.RegisterPlayerHit();
+            }
         }
+    }
+}
+public void TeleportToSpawn(Transform spawnPoint)
+{
+        if (spawnPoint == null)
+        {
+            Debug.LogError("Teleport failed: Spawn point is missing!");
+            return;
+        }
+
+        Vector2 destination = spawnPoint.position;
+
+        // Stop the player's movement.
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+        rb.gravityScale = groundGravityScale;
+
+        // Restore the normal collider in case the player was sliding.
+        UpdatePlayerCollider(false);
+
+        // Reset movement states.
+        isGrounded = false;
+        isFalling = true;
+        isSliding = false;
+        isSuperSprinting = false;
+        isReversingDirection = false;
+        isFacingWall = false;
+        isReadyToWallRun = false;
+        canWallRunContinue = false;
+        canCoyoteJump = false;
+        isReadyToJump = false;
+        isHurt = false;
+
+        // Move the existing Player object.
+        transform.position = destination;
+        rb.position = destination;
+
+        // Force the state machine to enter Fall.
+        // It will return to Idle after landing.
+        PlayerStateMachine stateMachine =
+            GetComponent<PlayerStateMachine>();
+
+        if (stateMachine != null)
+        {
+            stateMachine.QueueNextState(
+                PlayerStateMachine.PlayerEnumState.Fall
+            );
+        }
+
+        Physics2D.SyncTransforms();
+
+        Debug.Log("Player teleported to: " + spawnPoint.name);
     }
 }

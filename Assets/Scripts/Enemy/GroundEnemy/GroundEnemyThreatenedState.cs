@@ -8,6 +8,9 @@ public class GroundEnemyThreatenedState : GroundEnemyState
     }
     public override void UpdateState()
     {
+         if (targetEnemy.IsParalyzed) {
+            stateMachine.QueueNextState(GroundEnemyStateMachine.EnemyState.Paralyzed);
+    }
         if (!targetEnemy.IsThreatened)
         {
             stateMachine.QueueNextState(GroundEnemyStateMachine.EnemyState.Patrol);

@@ -1,24 +1,27 @@
-using UnityEditor;
-using UnityEditor.Rendering;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
-public class Breakables : MonoBehaviour
+public class Breakables : MonoBehaviour, IBreakable
 {
-    BreakableData _breakableData;
+    private bool isBroken = false;
 
-    void OnCollisionEnter2D(Collision2D collision)
+    public void Break()
     {
-        if (collision.collider.CompareTag("Player"))
+        if (isBroken) return;
+
+        isBroken = true;
+        Destroy(gameObject);
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (!collision.collider.CompareTag("Player"))
+            return;
+
+        Player player = collision.collider.GetComponentInParent<Player>();
+
+        if (player != null && player.IsSuperSprinting)
         {
-            Player player = collision.collider.GetComponent<Player>();
-            if (!player.IsSuperSprinting)
-            {
-                return;
-            }
-            else{
-                Destroy(gameObject);
-            }
+            Break();
         }
     }
 }

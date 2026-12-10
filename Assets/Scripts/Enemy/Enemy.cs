@@ -12,6 +12,7 @@ public abstract class Enemy : MonoBehaviour
 
     // Check if the player is threatening this character.
     private bool isThreatened = false;
+    private bool isDefeated = false;
     // Check if the player poses a threat to this character.
     private bool isPlayerAThreat = false;
     private bool isParalyzed = false;
@@ -69,14 +70,36 @@ public abstract class Enemy : MonoBehaviour
             isPlayerAThreat = false;
         }
     }
-
-    private void OnCollisionEnter2D(Collision2D collision)
+    public void Defeat()
     {
-        //Knock back and defeat based on collision with player and whether the player is in Super Sprint
-        if (collision.collider.CompareTag("Player"))
-        {
-            currentParalysisTime = paralysisTime;
-            isParalyzed = true;
-        }
+    if (isDefeated) return;
+
+        isDefeated = true;
+
+    if (ScoreManager.Instance != null)
+    {
+        ScoreManager.Instance.AddScore(200);
+    }
+    else
+    {
+        Debug.LogWarning("ScoreManager is missing!");
+    }
+
+        Destroy(gameObject);
+    }
+    private void OnCollisionEnter2D(Collision2D collision) {
+    if (!collision.collider.CompareTag("Player"))
+        return;
+
+    Player player = collision.collider.GetComponentInParent<Player>();
+
+    if (player != null && player.IsSuperSprinting)
+    {
+        Defeat();
+        return;
+    }
+
+    currentParalysisTime = paralysisTime;
+    isParalyzed = true;
     }
 }

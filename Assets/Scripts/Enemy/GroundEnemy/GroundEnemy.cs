@@ -55,4 +55,18 @@ public class GroundEnemy : Enemy
     {
         return Physics2D.Raycast(transform.position, Vector2.down, maxRayCastDistance, raycastMask);
     }
+    public void OnPlayerEnterHitBox(OnTriggerDelegation delegation)
+    {
+        OnPlayerTriggerEnter2D(delegation);
+    }
+
+    public void OnPlayerEnterThreatArea(OnTriggerDelegation delegation)
+    {
+        OnPlayerTriggerEnter2D(delegation);
+    }
+
+    public void OnPlayerExitThreatArea(OnTriggerDelegation delegation)
+    {
+        OnPlayerTriggerExit2D(delegation);
+    }
 }

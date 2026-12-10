@@ -9,6 +9,10 @@ public class GroundEnemyPatrolState : GroundEnemyState
     }
     public override void UpdateState()
     {
+         if (targetEnemy.IsParalyzed) {
+        targetEnemy.Body.linearVelocityX = 0.0f;
+        stateMachine.QueueNextState(GroundEnemyStateMachine.EnemyState.Paralyzed);
+        }
         if (targetEnemy.IsThreatened)
         {
             targetEnemy.Body.linearVelocityX = 0.0f;
