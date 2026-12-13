@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices.WindowsRuntime;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -30,6 +31,7 @@ public class Player : MonoBehaviour
     public float groundGravityScale = 3.0f;
     [Range(0.0f, 5.0f)]
     public float wallRunGravityScale = 0.0f;
+    [SerializeField] private float _headhittingPow = 15;
 
     #region MassProfiles
     [Serializable]
@@ -167,8 +169,21 @@ public class Player : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        GroundEnemy groundEnemy = collision.gameObject.GetComponentInParent<GroundEnemy>();
-        if (IsSuperSprinting || groundEnemy == null || groundEnemy.IsParalyzed)
+        Enemy enemy = collision.collider.GetComponentInParent<Enemy>();
+        if (enemy == null)
+        {
+            return;
+        }
+        if (enemy is BookEnemy bookEnemy)
+        {
+            IsHurt = true;
+            return;
+        }
+        if (IsSuperSprinting)
+        {
+            return;
+        }
+        if (enemy is GroundEnemy groundEnemy && groundEnemy.IsParalyzed)
         {
             return;
         }
@@ -273,7 +288,11 @@ public class Player : MonoBehaviour
     }
     #endregion
 
-
+    public void bookHeadhitting()
+    {
+        float headhit = rb.mass * (_headhittingPow - rb.linearVelocityY);
+        rb.AddForce(Vector2.up*headhit, ForceMode2D.Impulse);
+    }
     // Trigger delegation section
     public void OnPlayerIsGrounded(OnTriggerDelegation delegation)
     {
